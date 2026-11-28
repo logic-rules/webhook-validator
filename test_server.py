@@ -1,0 +1,25 @@
+from fastapi.testclient import TestClient
+from server import app
+import os
+import server
+
+server.DB = "test_scans.db"
+if os.path.exists(server.DB):
+    os.remove(server.DB)
+
+client = TestClient(app)
+
+def test_bad_time_rejected():
+    r = client.post("/webhook", json={"file": "ep1.mkv", "frame": "frame_0251.jpg", "time": "99:99"})
+    assert r.status_code == 422
+
+def test_missing_field_rejected():
+    r = client.post("/webhook", json={"file": "ep1.mkv", "time": "02:45"})
+    assert r.status_code == 422
+
+def test_duplicate_detected():
+    payload = {"file": "ep1.mkv", "frame": "frame_0251.jpg", "time": "02:45"}
+    first = client.post("/webhook", json=payload)
+    second = client.post("/webhook", json=payload)
+    assert first.json()["status"] == "saved"
+    assert second.json()["status"] == "duplicate"
