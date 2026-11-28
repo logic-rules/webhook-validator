@@ -4,3 +4,4 @@ test_scans.db
 rejected.log
 __pycache__/
 .pytest_cache/
+.idea/
