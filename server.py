@@ -1,7 +1,7 @@
 import json
 import re
 from fastapi import FastAPI
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, ConfigDict, field_validator
 from fastapi import Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -29,7 +29,8 @@ async def log_rejected(request: Request, exc: RequestValidationError):
 
 
 
-class Scan(BaseModel): # shape a valid payload must have (names + types)
+class Scan(BaseModel): # shape a valid payload must have (names + types + format)
+    model_config = ConfigDict(str_min_length=1, str_strip_whitespace=True)
     file: str
     frame: str
     time: str
