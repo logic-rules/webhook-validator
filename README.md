@@ -1,0 +1,56 @@
+# webhook-validator
+
+A webhook receiver that checks every payload, stores valid ones to SQLite, logs the bad ones with reason, and doesn't save the same record twice.
+
+## What happens to bad data
+
+Send it an impossible timestamp:
+
+```json
+{"file": "ep1.mkv", "frame": "frame_0251.jpg", "time": "99:99"}
+```
+
+The sender gets `{"status": "rejected"}`, nothing is saved, and `rejected.log` records exactly what was sent and the reason it failed:
+
+```
+{"body": {"file": "ep1.mkv", "frame": "frame_0251.jpg", "time": "99:99"}, "errors": [{"type": "value_error", "loc": ["body", "time"], "msg": "Value error, time must look like MM:SS", "input": "99:99", "ctx": {"error": "time must look like MM:SS"}}]}
+```
+
+Send a valid payload twice and the second reply is `"duplicate"`. The database only holds one copy.
+
+## Where the data comes from
+
+I built [AnimeGuard](https://github.com/logic-rules/AnimeGuard), a tool that scans anime episode files, flags scenes, and saves each flagged frame along with its timestamp (`frame_0251.jpg`, `02:45`). This webhook receives the flagged frames, along with the name of the file they came from (`ep1.mkv`): it checks each one and stores it once.
+
+## Run it
+
+```
+pip install -r requirements.txt
+uvicorn server:app --reload
+```
+
+## The chaos test
+
+Sends 100 mixed payloads: valid, 5 different bad kinds, and duplicates.
+
+With the server running in a second terminal:
+
+```
+python chaos.py
+```
+
+Each run uses a fresh random file name, so you can run it as many times as you like.
+
+Expected output:
+
+```
+got:      {'saved': 60, 'duplicate': 10, 'rejected': 30}
+expected: {'saved': 60, 'duplicate': 10, 'rejected': 30}
+PASS
+```
+
+## Tests
+
+```
+pytest -v
+```
