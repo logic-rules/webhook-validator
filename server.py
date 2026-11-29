@@ -13,7 +13,13 @@ DB = "scans.db"
 @app.exception_handler(RequestValidationError)
 async def log_rejected(request: Request, exc: RequestValidationError):
     body = await request.body()
-    entry = {"body": body.decode(), "errors": exc.errors()}
+
+    try:
+        sent = json.loads(body)
+    except json.JSONDecodeError:
+        sent = body.decode()
+    entry = {"body": sent, "errors": exc.errors()}
+
     with open("rejected.log", "a") as f:
         f.write(json.dumps(entry, default=str) + "\n")
     return JSONResponse(status_code=422, content={"status": "rejected"})
