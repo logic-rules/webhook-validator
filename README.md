@@ -22,6 +22,8 @@ The sender gets `{"status": "rejected"}`, nothing is saved, and `rejected.log` r
 
 Send a valid payload twice and the second reply is `"duplicate"`. The database only holds one copy.
 
+It also rejects empty field values and requires frame names like `frame_0251.jpg`, and converts upper-case values into lower-case (so `EP1.MKV` and `ep1.mkv` are treated as the same file).
+
 ## Where the data comes from
 
 The data comes from [AnimeGuard](https://github.com/logic-rules/AnimeGuard), a tool I built that scans anime episode files, flags scenes, and saves each flagged frame along with its timestamp (`frame_0251.jpg`, `02:45`). This webhook receives the flagged frames, along with the name of the episode file (`ep1.mkv`): it checks each one and stores it once.
