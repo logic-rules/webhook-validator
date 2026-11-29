@@ -30,10 +30,20 @@ async def log_rejected(request: Request, exc: RequestValidationError):
 
 
 class Scan(BaseModel): # shape a valid payload must have (names + types + format)
-    model_config = ConfigDict(str_min_length=1, str_strip_whitespace=True)
+    model_config = ConfigDict(str_min_length=1, str_strip_whitespace=True, str_to_lower=True)
     file: str
     frame: str
     time: str
+
+
+    # frame_xxxx (names like "frame251" are automatically rejected)
+    @field_validator("frame")
+    @classmethod
+    def check_frame(cls, v):
+        if not re.fullmatch(r"frame_\d+\.jpg", v):
+            raise ValueError("frame must look like frame_0251.jpg")
+        return v
+
 
     # MM:SS: two digits, one colon, seconds b/w 00-59 (so values like "99:99" and "2:45" are automatically rejected)
     @field_validator("time") # checks if the object, specifically time, looks how it SHOULD LOOK, not just that it's a str.
