@@ -5,3 +5,4 @@ rejected.log
 __pycache__/
 .pytest_cache/
 .idea/
+demo.ps1
