@@ -3,6 +3,9 @@ import json
 import requests
 from collections import Counter
 
+if len(sys.argv) < 3: # [script name, json file path, video file name]
+    sys.exit("usage: python send_flags.py path\\to\\flagged.json ep1.mkv")
+
 results = Counter() # counts server replies
 
 # loads passed json file
