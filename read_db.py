@@ -1,3 +1,4 @@
 import sqlite3
 
-print(sqlite3.connect("scans.db").execute("SELECT * FROM scans").fetchall())
+db = sqlite3.connect("scans.db")
+print(db.execute("SELECT COUNT(*) FROM scans").fetchone()) # print count only
