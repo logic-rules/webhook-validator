@@ -20,7 +20,7 @@ Send a valid payload twice and the second reply is `"duplicate"`. The database o
 
 ## Where the data comes from
 
-I built [AnimeGuard](https://github.com/logic-rules/AnimeGuard), a tool that scans anime episode files, flags scenes, and saves each flagged frame along with its timestamp (`frame_0251.jpg`, `02:45`). This webhook receives the flagged frames, along with the name of the file they came from (`ep1.mkv`): it checks each one and stores it once.
+The data comes from [AnimeGuard](https://github.com/logic-rules/AnimeGuard), a tool I built that scans anime episode files, flags scenes, and saves each flagged frame along with its timestamp (`frame_0251.jpg`, `02:45`). This webhook receives the flagged frames, along with the name of the episode file (`ep1.mkv`): it checks each one and stores it once.
 
 To send a real AnimeGuard run through the webhook:
 
