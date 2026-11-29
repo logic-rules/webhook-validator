@@ -2,6 +2,10 @@
 
 A webhook receiver that checks every payload, stores valid ones to SQLite, logs the bad ones with reason, and doesn't save the same record twice.
 
+
+https://github.com/user-attachments/assets/24b96ced-058f-418b-9b27-5e52e4737299
+
+
 ## What happens to bad data
 
 Send it an impossible timestamp:
