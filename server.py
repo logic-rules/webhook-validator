@@ -10,10 +10,12 @@ import sqlite3
 app = FastAPI()
 DB = "scans.db"
 
+# catches payloads when validation fails and logs them with their reasons
 @app.exception_handler(RequestValidationError)
 async def log_rejected(request: Request, exc: RequestValidationError):
     body = await request.body()
 
+    # keeps raw text if reading as json doesn't work
     try:
         sent = json.loads(body)
     except json.JSONDecodeError:
@@ -27,11 +29,13 @@ async def log_rejected(request: Request, exc: RequestValidationError):
 
 
 
-class Scan(BaseModel): # checks for object name, type
+class Scan(BaseModel): # shape a valid payload must have (names + types)
     file: str
     frame: str
     time: str
-    @field_validator("time") # checks if the object, specifically time, looks how it SHOULD BE, not just that it's a str...
+
+    # MM:SS: two digits, one colon, seconds b/w 00-59 (so values like "99:99" and "2:45" are automatically rejected)
+    @field_validator("time") # checks if the object, specifically time, looks how it SHOULD LOOK, not just that it's a str.
     @classmethod
     def check_time(cls, v):
         if not re.fullmatch(r"\d{2}:[0-5]\d", v):
@@ -42,7 +46,9 @@ class Scan(BaseModel): # checks for object name, type
 @app.post("/webhook")
 def receive(scan: Scan):
     db = sqlite3.connect(DB)
-    db.execute("CREATE TABLE IF NOT EXISTS scans (file TEXT, frame TEXT, time TEXT, UNIQUE(file, frame))")
+    db.execute("CREATE TABLE IF NOT EXISTS scans (file TEXT, frame TEXT, time TEXT, UNIQUE(file, frame))") # the same frame of the same video (pair) is stored only once
+
+    # OR IGNORE skips a duplicate. rowcount is 0 in that case
     cur = db.execute("INSERT OR IGNORE INTO scans VALUES (?, ?, ?)", (scan.file, scan.frame, scan.time))
     inserted = cur.rowcount
     db.commit()

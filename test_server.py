@@ -3,6 +3,7 @@ from server import app
 import os
 import server
 
+# tests use an independent database so original (scan.db) is never touched, deleted every run
 server.DB = "test_scans.db"
 if os.path.exists(server.DB):
     os.remove(server.DB)
